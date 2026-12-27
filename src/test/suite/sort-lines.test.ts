@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import * as path from 'path';
 import * as fs from 'fs';
-import { commands, window, Range, Selection, Uri, TextDocument, TextEditor } from 'vscode';
+import { commands, window, workspace, Range, Selection, Uri, TextDocument, TextEditor } from 'vscode';
 
 function selectAllText(editor: TextEditor): void {
   const selection = new Selection(0, 0, editor.document.lineCount - 1, editor.document.lineAt(editor.document.lineCount - 1).text.length);
@@ -26,6 +26,14 @@ const expectedExists: { [fixture: string]: { [command: string]: boolean } } = {}
 Math.random = function(): 0.9 { return 0.9; };
 
 suite('Sort Lines', () => {
+  test('sorting through EOF preserves the final newline', async () => {
+    const document = await workspace.openTextDocument({ content: 'ccc\nb\naa\ndddd\n' });
+    const editor = await window.showTextDocument(document);
+    selectAllText(editor);
+    await commands.executeCommand('sortLines.sortLinesLineLength');
+    assert.deepStrictEqual(getAllText(document).split(/\r?\n/), ['b', 'aa', 'ccc', 'dddd', '']);
+  });
+
   suite('All command fixtures exist', () => {
     fixtures.forEach(fixture => {
       test(fixture, () => {

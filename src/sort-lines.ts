@@ -34,6 +34,11 @@ function sortActiveSelection(transformers: ArrayTransformer[]): Thenable<boolean
 }
 
 function sortLines(textEditor: vscode.TextEditor, startLine: number, endLine: number, transformers: ArrayTransformer[]): Thenable<boolean> {
+  // The empty line after a final newline is outside the text to transform.
+  if (endLine > startLine && endLine === textEditor.document.lineCount - 1 && textEditor.document.lineAt(endLine).text === '') {
+    endLine--;
+  }
+
   let lines: string[] = [];
   for (let i = startLine; i <= endLine; i++) {
     lines.push(textEditor.document.lineAt(i).text);
